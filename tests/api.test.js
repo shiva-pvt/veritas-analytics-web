@@ -14,6 +14,10 @@ test('Analytics API analyzes CSV datasets with cohorts and anomalies', async (t)
   assert.equal(health.status, 200);
   assert.deepEqual(await health.json(), { ok: true });
 
+  const uiRes = await fetch(`${base}/`);
+  assert.equal(uiRes.status, 200);
+  assert.match(await uiRes.text(), /Veritas Analytics/);
+
   const csv = [
     'region,latency_ms',
     'us-east,10',

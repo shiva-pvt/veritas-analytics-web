@@ -1,5 +1,15 @@
+import fs from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { analyzeDataset } from '../analytics/cohorts.js';
+
+const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public');
+const STATIC_FILES = new Map([
+  ['/', { file: 'index.html', type: 'text/html; charset=utf-8' }],
+  ['/app.js', { file: 'app.js', type: 'application/javascript; charset=utf-8' }],
+  ['/styles.css', { file: 'styles.css', type: 'text/css; charset=utf-8' }]
+]);
 
 function sendJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
@@ -25,6 +35,16 @@ export function createAnalyticsServer() {
     const urlPath = (req.url ?? '/').split('?')[0];
 
     try {
+      if (method === 'GET' && STATIC_FILES.has(urlPath)) {
+        const asset = STATIC_FILES.get(urlPath);
+        const content = fs.readFileSync(path.join(PUBLIC_DIR, asset.file));
+        res.writeHead(200, {
+          'Content-Type': asset.type,
+          'Content-Length': content.length
+        });
+        return res.end(content);
+      }
+
       if (method === 'GET' && urlPath === '/health') {
         return sendJson(res, 200, { ok: true });
       }

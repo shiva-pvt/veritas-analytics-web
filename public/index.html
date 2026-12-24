@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Veritas Analytics</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Veritas Analytics</h1>
+      <button id="load-sample" class="btn secondary">Load Sample CSV</button>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <h2>Dataset Input</h2>
+        <form id="analyze-form" class="stack">
+          <textarea id="csv-input" rows="6" placeholder="region,latency_ms&#10;us-east,12"></textarea>
+          <div class="row">
+            <input type="text" id="metric-field" value="latency_ms" placeholder="Metric column" required />
+            <input type="text" id="cohort-field" value="region" placeholder="Cohort column" />
+            <input type="number" step="0.1" id="z-threshold" value="2" />
+            <button type="submit" class="btn primary">Analyze</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="results" class="hidden">
+        <div class="kpis" id="kpi-cards"></div>
+        <div class="grid">
+          <section class="card">
+            <h2>Cohort Averages</h2>
+            <div id="cohort-bars" class="bars"></div>
+          </section>
+          <section class="card">
+            <h2>Detected Anomalies</h2>
+            <ul id="anomaly-list" class="list"></ul>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
