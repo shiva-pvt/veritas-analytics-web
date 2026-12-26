@@ -39,4 +39,13 @@ test('Analytics API analyzes CSV datasets with cohorts and anomalies', async (t)
   assert.equal(report.rowCount, 7);
   assert.equal(report.anomalies.length, 1);
   assert.equal(report.cohorts[0].cohort, 'us-east');
+
+  const filteredRes = await fetch(`${base}/api/analyze`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ csv, metricField: 'latency_ms', maxValue: 50 })
+  });
+  assert.equal(filteredRes.status, 200);
+  const filtered = await filteredRes.json();
+  assert.equal(filtered.rowCount, 6);
 });

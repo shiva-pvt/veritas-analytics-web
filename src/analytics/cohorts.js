@@ -27,8 +27,17 @@ export function groupByCohort(rows, cohortField, metricField) {
 /**
  * Run full dataset analysis from CSV or row array.
  */
-export function analyzeDataset({ csv, rows, metricField, cohortField, zThreshold = 2 }) {
-  const parsedRows = Array.isArray(rows) ? rows : parseCsv(csv || '');
+export function analyzeDataset({ csv, rows, metricField, cohortField, zThreshold = 2, minValue, maxValue }) {
+  let parsedRows = Array.isArray(rows) ? rows : parseCsv(csv || '');
+  if (typeof minValue === 'number' || typeof maxValue === 'number') {
+    parsedRows = parsedRows.filter((r) => {
+      const val = r?.[metricField];
+      if (typeof val !== 'number') return false;
+      if (typeof minValue === 'number' && val < minValue) return false;
+      if (typeof maxValue === 'number' && val > maxValue) return false;
+      return true;
+    });
+  }
   const summary = summarizeColumn(parsedRows, metricField);
   const anomalies = detectAnomalies(parsedRows, metricField, zThreshold);
   const cohorts = cohortField ? groupByCohort(parsedRows, cohortField, metricField) : [];
