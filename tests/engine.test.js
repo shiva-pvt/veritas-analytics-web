@@ -27,6 +27,7 @@ test('summarizeColumn and detectAnomalies identify statistical outliers', () => 
   assert.equal(stats.count, 10);
   assert.equal(stats.min, 9);
   assert.equal(stats.max, 90);
+  assert.equal(stats.median, 10);
   assert.equal(stats.mean, 18);
 
   const outliers = detectAnomalies(rows, 'ms', 2);

@@ -41,8 +41,11 @@ export function summarizeColumn(rows, field) {
   }
 
   const count = values.length;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+  const sorted = [...values].sort((a, b) => a - b);
+  const min = sorted[0];
+  const max = sorted[count - 1];
+  const mid = Math.floor(count / 2);
+  const median = count % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
   const mean = values.reduce((acc, v) => acc + v, 0) / count;
   const variance = values.reduce((acc, v) => acc + (v - mean) ** 2, 0) / count;
 
@@ -50,6 +53,7 @@ export function summarizeColumn(rows, field) {
     count,
     min: Number(min.toFixed(4)),
     max: Number(max.toFixed(4)),
+    median: Number(median.toFixed(4)),
     mean: Number(mean.toFixed(4)),
     stddev: Number(Math.sqrt(variance).toFixed(4))
   };
